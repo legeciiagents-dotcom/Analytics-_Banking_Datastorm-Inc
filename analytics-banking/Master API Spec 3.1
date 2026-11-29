@@ -1,0 +1,1001 @@
+openapi: 3.1.0
+
+info:
+  title: Analytics Banking Platform API
+  version: 1.0.0
+  summary: Financial Intelligence Platform
+  description: >
+    Analytics Banking is a financial intelligence platform that aggregates
+    consumer financial accounts and transforms raw financial data into
+    explainable insights, recommendations, cashflow forecasts, financial
+    health scoring, opportunity detection, and consent-governed intelligence.
+
+  contact:
+    name: DataStorm Inc.
+    email: api@datastorminc.com
+
+  license:
+    name: Proprietary
+
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+
+servers:
+  - url: https://api.analyticsbanking.com/v1
+    description: Production
+
+  - url: https://sandbox.analyticsbanking.com/v1
+    description: Sandbox
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Institutions
+  - name: Accounts
+  - name: Transactions
+  - name: Budgets
+  - name: Cashflow
+  - name: Forecasting
+  - name: Financial Health
+  - name: Recommendations
+  - name: Opportunities
+  - name: Goals
+  - name: Debt
+  - name: Bills
+  - name: Subscriptions
+  - name: Risk
+  - name: Fraud
+  - name: Consent
+  - name: Provenance
+  - name: Audit
+  - name: Notifications
+  - name: Marketplace
+  - name: AI
+  - name: KICKS
+  - name: DataStorm
+  - name: Admin
+
+paths:
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      operationId: registerUser
+      summary: Register user
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+
+      responses:
+        "201":
+          description: User created
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      operationId: loginUser
+      summary: Login
+
+      requestBody:
+        required: true
+
+      responses:
+        "200":
+          description: Authenticated
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      operationId: logoutUser
+      summary: Logout
+
+      responses:
+        "204":
+          description: Logged out
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentication
+      operationId: refreshToken
+      summary: Refresh JWT token
+
+      responses:
+        "200":
+          description: Refreshed
+
+  /auth/mfa/setup:
+    post:
+      tags:
+        - Authentication
+      operationId: setupMFA
+      summary: Setup MFA
+
+      responses:
+        "200":
+          description: MFA Configured
+
+  /auth/mfa/verify:
+    post:
+      tags:
+        - Authentication
+      operationId: verifyMFA
+      summary: Verify MFA
+
+      responses:
+        "200":
+          description: MFA Verified
+
+  /users/me:
+    get:
+      tags:
+        - Users
+      operationId: getCurrentUser
+      summary: Current user profile
+
+      responses:
+        "200":
+          description: User profile returned
+
+  /institutions:
+    get:
+      tags:
+        - Institutions
+      operationId: listInstitutions
+      summary: Available institutions
+
+      responses:
+        "200":
+          description: Institution list
+
+  /institutions/link:
+    post:
+      tags:
+        - Institutions
+      operationId: linkInstitution
+      summary: Link financial institution
+
+      responses:
+        "201":
+          description: Institution linked
+
+  /accounts:
+    get:
+      tags:
+        - Accounts
+      operationId: listAccounts
+      summary: Retrieve connected accounts
+
+      responses:
+        "200":
+          description: Accounts returned
+
+  /accounts/{accountId}:
+    get:
+      tags:
+        - Accounts
+      operationId: getAccount
+
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+
+      responses:
+        "200":
+          description: Account details
+
+  /accounts/summary:
+    get:
+      tags:
+        - Accounts
+      operationId: getAccountSummary
+
+      responses:
+        "200":
+          description: Financial summary
+
+  /accounts/sync:
+    post:
+      tags:
+        - Accounts
+      operationId: syncAccounts
+
+      responses:
+        "202":
+          description: Synchronization started
+
+  /transactions:
+    get:
+      tags:
+        - Transactions
+      operationId: getTransactions
+
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+
+      responses:
+        "200":
+          description: Transactions returned
+
+  /transactions/{transactionId}:
+    get:
+      tags:
+        - Transactions
+
+      parameters:
+        - $ref: '#/components/parameters/transactionId'
+
+      responses:
+        "200":
+          description: Transaction returned
+
+  /transactions/search:
+    get:
+      tags:
+        - Transactions
+      responses:
+        "200":
+          description: Search results
+
+  /transactions/recategorize:
+    post:
+      tags:
+        - Transactions
+      responses:
+        "200":
+          description: Transaction recategorized
+
+  /budgets:
+    get:
+      tags:
+        - Budgets
+      responses:
+        "200":
+          description: Budget list
+
+    post:
+      tags:
+        - Budgets
+      responses:
+        "201":
+          description: Budget created
+
+  /cashflow/current:
+    get:
+      tags:
+        - Cashflow
+      summary: Current cashflow position
+
+      responses:
+        "200":
+          description: Cashflow snapshot
+
+  /cashflow/forecast:
+    get:
+      tags:
+        - Cashflow
+
+      responses:
+        "200":
+          description: Forecast returned
+
+  /cashflow/safe-spend:
+    get:
+      tags:
+        - Cashflow
+
+      responses:
+        "200":
+          description: Safe spend amount
+
+  /forecast/week:
+    get:
+      tags:
+        - Forecasting
+      responses:
+        "200":
+          description: Weekly forecast
+
+  /forecast/month:
+    get:
+      tags:
+        - Forecasting
+      responses:
+        "200":
+          description: Monthly forecast
+
+  /forecast/year:
+    get:
+      tags:
+        - Forecasting
+      responses:
+        "200":
+          description: Annual forecast
+
+  /financial-health:
+    get:
+      tags:
+        - Financial Health
+      responses:
+        "200":
+          description: Health score returned
+
+  /financial-health/factors:
+    get:
+      tags:
+        - Financial Health
+      responses:
+        "200":
+          description: Scoring factors
+
+  /recommendations:
+    get:
+      tags:
+        - Recommendations
+      responses:
+        "200":
+          description: Recommendations
+
+  /recommendations/{recommendationId}:
+    get:
+      tags:
+        - Recommendations
+
+      parameters:
+        - $ref: '#/components/parameters/recommendationId'
+
+      responses:
+        "200":
+          description: Recommendation
+
+  /recommendations/{recommendationId}/explain:
+    get:
+      tags:
+        - Recommendations
+
+      parameters:
+        - $ref: '#/components/parameters/recommendationId'
+
+      responses:
+        "200":
+          description: Explainability report
+
+  /opportunities:
+    get:
+      tags:
+        - Opportunities
+
+      responses:
+        "200":
+          description: Detected financial opportunities
+
+  /goals:
+    get:
+      tags:
+        - Goals
+      responses:
+        "200":
+          description: Goal list
+
+    post:
+      tags:
+        - Goals
+      responses:
+        "201":
+          description: Goal created
+
+  /goals/{goalId}/forecast:
+    get:
+      tags:
+        - Goals
+      responses:
+        "200":
+          description: Goal forecast
+
+  /debt:
+    get:
+      tags:
+        - Debt
+      responses:
+        "200":
+          description: Debt profile
+
+  /debt/strategy:
+    get:
+      tags:
+        - Debt
+      responses:
+        "200":
+          description: Recommended strategy
+
+  /debt/payoff-plan:
+    get:
+      tags:
+        - Debt
+      responses:
+        "200":
+          description: Payoff plan
+
+  /subscriptions:
+    get:
+      tags:
+        - Subscriptions
+      responses:
+        "200":
+          description: Subscription detection
+
+  /subscriptions/upcoming:
+    get:
+      tags:
+        - Subscriptions
+      responses:
+        "200":
+          description: Upcoming recurring charges
+
+  /bills:
+    get:
+      tags:
+        - Bills
+      responses:
+        "200":
+          description: Bills
+
+  /bills/upcoming:
+    get:
+      tags:
+        - Bills
+      responses:
+        "200":
+          description: Upcoming bills
+
+  /risk:
+    get:
+      tags:
+        - Risk
+      responses:
+        "200":
+          description: Risk profile
+
+  /risk/overdraft:
+    get:
+      tags:
+        - Risk
+      responses:
+        "200":
+          description: Overdraft risk
+
+  /fraud:
+    get:
+      tags:
+        - Fraud
+      responses:
+        "200":
+          description: Fraud status
+
+  /fraud/alerts:
+    get:
+      tags:
+        - Fraud
+      responses:
+        "200":
+          description: Fraud alerts
+
+  /consent:
+    get:
+      tags:
+        - Consent
+      responses:
+        "200":
+          description: Consent records
+
+    post:
+      tags:
+        - Consent
+      responses:
+        "201":
+          description: Consent created
+
+  /provenance:
+    get:
+      tags:
+        - Provenance
+      responses:
+        "200":
+          description: Provenance records
+
+  /audit:
+    get:
+      tags:
+        - Audit
+      responses:
+        "200":
+          description: Audit events
+
+  /notifications:
+    get:
+      tags:
+        - Notifications
+
+      responses:
+        "200":
+          description: Notifications
+
+  /notifications/preferences:
+    patch:
+      tags:
+        - Notifications
+
+      responses:
+        "200":
+          description: Updated
+
+  /marketplace/offers:
+    get:
+      tags:
+        - Marketplace
+
+      responses:
+        "200":
+          description: Offers
+
+  /marketplace/rewards:
+    get:
+      tags:
+        - Marketplace
+
+      responses:
+        "200":
+          description: Rewards
+
+  /ai/analyze:
+    post:
+      tags:
+        - AI
+
+      responses:
+        "200":
+          description: Analysis returned
+
+  /ai/chat:
+    post:
+      tags:
+        - AI
+
+      responses:
+        "200":
+          description: AI conversation
+
+  /ai/recommend:
+    post:
+      tags:
+        - AI
+
+      responses:
+        "200":
+          description: AI recommendation
+
+  /kicks/rewards:
+    get:
+      tags:
+        - KICKS
+
+      responses:
+        "200":
+          description: Cashback rewards
+
+  /kicks/opportunities:
+    get:
+      tags:
+        - KICKS
+
+      responses:
+        "200":
+          description: Offer opportunities
+
+  /datastorm/consent:
+    get:
+      tags:
+        - DataStorm
+
+      responses:
+        "200":
+          description: Consent ledger
+
+  /datastorm/provenance:
+    get:
+      tags:
+        - DataStorm
+
+      responses:
+        "200":
+          description: Provenance ledger
+
+  /datastorm/value-exchange:
+    get:
+      tags:
+        - DataStorm
+
+      responses:
+        "200":
+          description: Value exchange records
+
+  /admin/users:
+    get:
+      tags:
+        - Admin
+
+      responses:
+        "200":
+          description: Administrative user list
+
+components:
+
+  securitySchemes:
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+
+    accountId:
+      name: accountId
+      in: path
+      required: true
+
+      schema:
+        type: string
+        format: uuid
+
+    transactionId:
+      name: transactionId
+      in: path
+      required: true
+
+      schema:
+        type: string
+        format: uuid
+
+    recommendationId:
+      name: recommendationId
+      in: path
+      required: true
+
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+
+    RegisterRequest:
+      type: object
+
+      required:
+        - email
+        - password
+
+      properties:
+
+        email:
+          type: string
+          format: email
+
+        password:
+          type: string
+          minLength: 12
+
+    User:
+      type: object
+
+      properties:
+
+        id:
+          type: string
+          format: uuid
+
+        email:
+          type: string
+          format: email
+
+        status:
+          type: string
+
+          enum:
+            - active
+            - suspended
+
+        createdAt:
+          type: string
+          format: date-time
+
+    Institution:
+      type: object
+
+      properties:
+
+        institutionId:
+          type: string
+          format: uuid
+
+        name:
+          type: string
+
+        provider:
+          type: string
+
+    Account:
+      type: object
+
+      properties:
+
+        accountId:
+          type: string
+          format: uuid
+
+        institutionId:
+          type: string
+          format: uuid
+
+        accountType:
+          type: string
+
+          enum:
+            - checking
+            - savings
+            - credit
+            - investment
+            - loan
+
+        balance:
+          type: number
+
+    Transaction:
+      type: object
+
+      properties:
+
+        transactionId:
+          type: string
+          format: uuid
+
+        accountId:
+          type: string
+          format: uuid
+
+        merchant:
+          type: string
+
+        amount:
+          type: number
+
+        category:
+          type: string
+
+        transactionDate:
+          type: string
+          format: date
+
+    Recommendation:
+      type: object
+
+      properties:
+
+        recommendationId:
+          type: string
+          format: uuid
+
+        recommendationType:
+          type: string
+
+        confidence:
+          type: number
+
+        explanation:
+          type: array
+
+          items:
+            type: string
+
+    ConsentRecord:
+      type: object
+
+      properties:
+
+        consentId:
+          type: string
+          format: uuid
+
+        purpose:
+          type: string
+
+        status:
+          type: string
+
+        expiration:
+          type: string
+          format: date-time
+
+    ProvenanceRecord:
+      type: object
+
+      properties:
+
+        recordId:
+          type: string
+          format: uuid
+
+        source:
+          type: string
+
+        generatedAt:
+          type: string
+          format: date-time
+
+        version:
+          type: string
+
+    FinancialHealth:
+      type: object
+
+      properties:
+
+        score:
+          type: integer
+
+        savingsFactor:
+          type: number
+
+        debtFactor:
+          type: number
+
+        cashflowFactor:
+          type: number
+
+        liquidityFactor:
+          type: number
+
+x-engines:
+
+  CashflowEngine:
+    purpose: Safe spending and liquidity forecasting
+
+  ForecastEngine:
+    purpose: Predict balances and financial trajectory
+
+  FinancialHealthEngine:
+    purpose: Consumer financial wellness scoring
+
+  RecommendationEngine:
+    purpose: Explainable financial recommendations
+
+  OpportunityEngine:
+    purpose: Savings and optimization opportunities
+
+  DebtOptimizationEngine:
+    purpose: Debt payoff planning
+
+  SubscriptionDetectionEngine:
+    purpose: Recurring charge identification
+
+  BillPredictionEngine:
+    purpose: Upcoming obligation detection
+
+  RiskEngine:
+    purpose: Liquidity and overdraft risk detection
+
+  FraudEngine:
+    purpose: Behavioral fraud analysis
+
+  ConsentEngine:
+    purpose: Consumer data governance
+
+  ProvenanceEngine:
+    purpose: Explainability and traceability
+
+  AuditEngine:
+    purpose: Regulatory audit logging
+
+x-events:
+
+  - AccountLinked
+  - AccountSynced
+  - TransactionCreated
+  - TransactionCategorized
+  - ForecastGenerated
+  - RecommendationGenerated
+  - GoalCreated
+  - ConsentGranted
+  - ConsentRevoked
+  - FraudDetected
+  - NotificationSent
+
+x-security:
+
+  authentication:
+    - OAuth2
+    - OpenID Connect
+    - JWT
+    - MFA
+
+  encryption:
+    - TLS1.3
+    - AES256
+
+  compliance:
+    - SOC2
+    - PCI-DSS
+    - GLBA
+    - GDPR
+    - CCPA
+
+x-observability:
+
+  telemetry:
+    - OpenTelemetry
+
+  monitoring:
+    - Prometheus
+    - Grafana
+
+  logging:
+    - ELK
+
+x-banking-integrations:
+
+  - Plaid
+  - MX
+  - Finicity
+  - Yodlee
+  - OpenBanking
+
+x-architecture:
+
+  gateway: API Gateway
+
+  services:
+    - Authentication
+    - Accounts
+    - Transactions
+    - Forecasting
+    - Recommendations
+    - Consent
+    - Provenance
+    - Marketplace
+
+  intelligence:
+    - Analytics Engine
+    - Recommendation Engine
+    - Cashflow Engine
+    - Financial Health Engine
+
+  ecosystem:
+    - DataStorm
+    - KICKS
+
+  storage:
+    - PostgreSQL
+    - Redis
+    - Object Storage
+
+  messaging:
+    - Kafka
+    - Event Bus

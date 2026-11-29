@@ -1,0 +1,37 @@
+analytics-banking
+
+/src
+   /api
+   /auth
+   /accounts
+   /transactions
+   /cashflow
+   /bills
+   /forecasting
+   /recommendations
+   /consent
+   /provenance
+   /audit
+
+/services
+   plaid
+   mx
+   finicity
+
+/ai
+   forecasting
+   spend-analysis
+   recommendation-engine
+
+/tests
+
+/docs
+   architecture
+   api
+   security
+   compliance
+
+/infrastructure
+   docker
+   kubernetes
+   terraform

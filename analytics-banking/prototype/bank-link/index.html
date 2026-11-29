@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Banking | Connection Lab</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">ANALYTICS BANKING / PHASE 1</p>
+<h1>Connection Lab</h1>
+<p>Link fictional institutions, then see what changed across them.</p>
+<p class="badge">Offline simulation · No real accounts or money movement</p>
+</header>
+<div class="panels">
+<section aria-labelledby="link-heading">
+<h2 id="link-heading">1. Link an institution</h2>
+<form id="connect">
+<label for="institution">Fictional institution</label>
+<select id="institution"><option value="harbor">Harbor Bank</option><option value="orbit">Orbit Credit</option><option value="nova">Nova Credit Union (stale example)</option></select>
+<label class="check"><input id="consent" type="checkbox" required> Allow this preview to display fictional accounts and transaction activity.</label>
+<button type="submit">Link in preview</button>
+</form>
+<p id="status" role="status"></p>
+<h3>Connections</h3>
+<ul id="connections"></ul>
+</section>
+<section aria-labelledby="data-heading">
+<h2 id="data-heading">2. What changed?</h2>
+<p>November 1–20 vs. October 1–20 • Fictional USD data</p>
+<p id="total" class="total" aria-live="polite"></p>
+<ul id="drivers"></ul>
+<p>These sample category changes explain the total for the linked, current fictional accounts only.</p>
+</section>
+</div>
+</main>
+</body>
+</html>

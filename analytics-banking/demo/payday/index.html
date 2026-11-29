@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Analytics Banking | Payday Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141e;color:#f3f6fe;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:63rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{margin-bottom:1.4rem}.brand,.eyebrow{font-size:.82rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#93efd4}
+h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.05;margin:.45rem 0}.intro,.muted,small{color:#b9c4d8}.intro{max-width:36rem}.pill{display:inline-block;padding:.25rem .65rem;border:1px solid #586480;border-radius:2rem;margin-top:.5rem}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:1rem}section,details{background:#1a2232;border:1px solid #37435c;border-radius:1.05rem;padding:1.25rem}footer{margin-top:1.2rem}
+h2{font-size:1.2rem;margin:.2rem 0 .6rem}.amount{font-weight:770;font-variant-numeric:tabular-nums;color:#a4f7df;font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.05;margin:.35rem 0}
+dl{margin:1.2rem 0}dl div{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-top:1px solid #37435c}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;border-radius:.6rem;padding:.6rem .75rem}input,select{background:#101620;color:inherit;border:1px solid #7e8aa3;width:100%}button{cursor:pointer;border:1px solid #a4f7df;background:#a4f7df;color:#102421;font-weight:700;margin:.3rem .3rem .3rem 0}button.secondary{background:transparent;color:#a4f7df}
+:focus-visible{outline:3px solid #ffcb80;outline-offset:3px}label{display:block;margin-top:.85rem}.note{color:#ffc88a}summary{cursor:pointer;font-weight:bold}.compact{margin-top:.45rem}.sub{border-top:1px solid #37435c;padding-top:.8rem;margin-top:1rem}[hidden]{display:none!important}
+@media(max-width:42rem){.grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){button:hover{filter:brightness(.9)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">Analytics Banking</div>
+  <div class="pill">Fictional demo · No bank connection</div>
+  <h1>What’s left before payday?</h1>
+  <p class="intro">See what’s left after bills, try a purchase, and see why adding another account can change the answer.</p>
+</header>
+<div class="grid">
+<section aria-labelledby="estimate">
+  <div class="eyebrow" id="coverage">Checking only · Partial</div>
+  <h2 id="estimate">Estimated cash left</h2>
+  <div id="result" role="status" aria-live="polite" aria-atomic="true">
+    <div id="headline" class="amount">—</div>
+    <p id="reason" class="compact"></p>
+    <p id="warning" class="note" hidden></p>
+  </div>
+  <dl>
+    <div><dt>Sample checking available</dt><dd id="balance"></dd></div>
+    <div><dt>Internet bill · Wed, Jan 6</dt><dd id="bill"></dd></div>
+    <div id="card-line" hidden><dt>Card minimum · Thu, Jan 7</dt><dd id="card-bill"></dd></div>
+    <div><dt>Next payday · Fri, Jan 8</dt><dd>Not counted</dd></div>
+  </dl>
+  <small id="source"></small>
+</section>
+<section aria-labelledby="actions">
+  <h2 id="actions">Try a purchase</h2>
+  <p class="muted compact">What if you spent this amount from checking today? This doesn’t make a purchase.</p>
+  <label for="purchase">Hypothetical amount in USD</label>
+  <input id="purchase" inputmode="decimal" maxlength="10" autocomplete="off" value="100" aria-describedby="input-error">
+  <p id="input-error" class="note" hidden></p>
+  <div class="sub">
+    <h2>See what another account changes</h2>
+    <p class="muted compact">Simulate linking checking, then add a sample card to include its $90 minimum payment. The card adds a bill, not spending money.</p>
+    <button type="button" id="checking">Simulate linking checking</button>
+    <button type="button" id="card" hidden>Add sample card</button>
+    <button type="button" class="secondary" id="reset">Reset demo</button>
+  </div>
+</section>
+</div>
+<footer>
+<details><summary>Facilitator controls</summary>
+  <label for="fixture">Test condition</label>
+  <select id="fixture">
+    <option value="normal">Standard fictional example</option>
+    <option value="stale">Stale checking balance</option>
+    <option value="missing">Missing available balance</option>
+    <option value="overlap">Unresolved source overlap</option>
+    <option value="shortfall">Paying account shortfall despite positive combined cash</option>
+  </select>
+  <p class="muted">Use anonymous scores only. Don’t ask participants for bank or financial information.</p>
+</details>
+<p class="muted">Sample dates and amounts only. No account sign-in, storage, network requests or money movement. This estimate is not a guarantee that a purchase is safe.</p>
+<noscript>This offline demo requires JavaScript to calculate the fictional example.</noscript>
+</footer>
+</main>
+<script id="payday-engine">
+'use strict';
+const Payday = (() => {
+  const dates = { asOf:'2027-01-05', payday:'2027-01-08', internet:'2027-01-06', card:'2027-01-07' };
+  function parsePurchase(value) {
+    const s=String(value).trim();
+    if (!s) return 0;
+    if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(s)) return null;
+    const [d,c='']=s.split('.');
+    return Number(d)*100+Number(c.padEnd(2,'0'));
+  }
+  function evaluate({fixture='normal', card=false, purchase=0}={}) {
+    const invalid=(reason)=>({state:'unavailable',reason});
+    if (!['normal','stale','missing','overlap','shortfall'].includes(fixture)) return invalid('Unknown demo condition.');
+    if (fixture==='stale') return invalid('The sample checking balance is stale. No current estimate is shown.');
+    if (fixture==='missing') return invalid('The available balance is missing. No estimate is shown.');
+    if (card && fixture==='overlap') return invalid('The two sample sources may overlap. Resolve the duplicate before combining them.');
+    if (!Number.isSafeInteger(purchase)||purchase<0||purchase>99999999) return invalid('Enter a non-negative amount with up to two decimal places.');
+    const checking=fixture==='shortfall'?8000:50000;
+    const savings=fixture==='shortfall'?42000:0;
+    const entries=[{date:dates.asOf,cents:purchase,label:'Hypothetical purchase'},
+      {date:dates.internet,cents:12000,label:'Internet bill'},
+      ...(card?[{date:dates.card,cents:9000,label:'Card minimum'}]:[]),
+      {date:dates.payday,cents:-100000,label:'Next paycheck'}];
+    let projected=checking, firstShortfall=null;
+    for(const entry of entries.filter(x=>x.date>=dates.asOf && x.date<dates.payday).sort((a,b)=>a.date.localeCompare(b.date))) {
+      projected-=entry.cents;
+      if(projected<0 && !firstShortfall) firstShortfall={date:entry.date,label:entry.label};
+    }
+    return {state:card?'estimate':'partial',total:projected+savings,checking,savings,firstShortfall,
+      baseline:checking+savings-12000-(card?9000:0),cardChange:card?9000:0};
+  }
+  return {dates,parsePurchase,evaluate};
+})();
+if(typeof module!=='undefined') module.exports=Payday;
+</script>
+<script id="payday-ui">
+'use strict';
+const $=id=>document.getElementById(id);
+const cash=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
+const money=cents=>cash.format(cents/100);
+let checking=false, card=false;
+function render() {
+  const fixture=$('fixture').value, purchase=Payday.parsePurchase($('purchase').value);
+  const estimate=Payday.evaluate({fixture,card,purchase});
+  const invalidPurchase=purchase===null;
+  $('input-error').hidden=!invalidPurchase;
+  $('input-error').textContent=invalidPurchase?'Enter a dollar amount from 0 to 999999.99, with up to two decimal places.':'';
+  $('purchase').setAttribute('aria-invalid',String(invalidPurchase));
+  $('checking').textContent=checking?'Sample checking linked':'Simulate linking checking';
+  $('checking').setAttribute('aria-pressed',String(checking));
+  $('card').hidden=!checking;
+  $('card').textContent=card?'Remove sample card':'Add sample card';
+  $('card').setAttribute('aria-pressed',String(card));
+  $('card-line').hidden=!card;
+  $('card-bill').textContent='−$90';
+  $('bill').textContent='−$120';
+  $('balance').textContent=fixture==='missing'?'Missing':fixture==='stale'?'$500 · stale':fixture==='shortfall'?'$80':'$500';
+  $('source').textContent=fixture==='shortfall'?'Fictional Jan 5 snapshot · includes $420 in separate sample savings. Bills clear from checking only.':fixture==='stale'?'Fictional Jan 1 checking snapshot · stale for this scenario.':'Fictional Jan 5, 2027 snapshot · payday confirmed in the sample.';
+  const available=estimate.state!=='unavailable';
+  $('coverage').textContent=available?(card?'Sample checking + card':'Partial · Card obligations not included'):'Estimate unavailable';
+  $('headline').textContent=available?money(estimate.baseline):'—';
+  $('reason').textContent=available?(card?'Adding the card reduced the estimate by '+money(estimate.cardChange)+' because its minimum payment is due before payday.':'The estimate subtracts the $120 internet bill. No card bill is included yet. Next payday’s paycheck is excluded.')+(purchase>0?' After the '+money(purchase)+' what-if purchase: '+money(estimate.total)+'.':''):estimate.reason;
+  $('warning').hidden=!estimate.firstShortfall;
+  $('warning').textContent=estimate.firstShortfall?'Checking falls short at: '+estimate.firstShortfall.label+'. A combined balance does not cover a checking bill automatically.':'';
+}
+$('purchase').addEventListener('input',render);
+$('fixture').addEventListener('change',render);
+$('checking').addEventListener('click',()=>{checking=true;render();$('card').focus();});
+$('card').addEventListener('click',()=>{card=!card;render();});
+$('reset').addEventListener('click',()=>{checking=false;card=false;$('purchase').value='100';$('fixture').value='normal';render();});
+render();
+</script>
+</body>
+</html>

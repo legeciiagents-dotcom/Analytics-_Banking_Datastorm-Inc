@@ -1,0 +1,1270 @@
+openapi: 3.1.0
+
+info:
+  title: Analytics Banking Platform API
+  version: 2.0.0
+  summary: Financial Intelligence Platform
+  description: >
+    Enterprise financial intelligence platform built on account aggregation,
+    financial analytics, explainable AI, consent governance, provenance,
+    opportunity detection, cashflow forecasting, marketplace optimization,
+    and DataStorm ecosystem integration.
+
+  contact:
+    name: DataStorm Inc.
+    email: api@datastorminc.com
+
+  license:
+    name: Proprietary
+
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+
+servers:
+  - url: https://api.analyticsbanking.com/v1
+    description: Production
+
+  - url: https://sandbox.analyticsbanking.com/v1
+    description: Sandbox
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Institutions
+  - name: Accounts
+  - name: Transactions
+  - name: Budgets
+  - name: Cashflow
+  - name: Forecasting
+  - name: FinancialHealth
+  - name: Recommendations
+  - name: Opportunities
+  - name: Goals
+  - name: Debt
+  - name: Risk
+  - name: Fraud
+  - name: Bills
+  - name: Subscriptions
+  - name: Consent
+  - name: Provenance
+  - name: Audit
+  - name: Notifications
+  - name: Marketplace
+  - name: AI
+  - name: KICKS
+  - name: DataStorm
+  - name: Webhooks
+  - name: Admin
+
+paths:
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register user
+      operationId: registerUser
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+
+      responses:
+        "200":
+          description: Login successful
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Current user profile
+
+      responses:
+        "200":
+          description: User profile
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /institutions:
+    get:
+      tags: [Institutions]
+      summary: Available institutions
+
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+
+      responses:
+        "200":
+          description: Institution list
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedInstitutions"
+
+  /institutions/link:
+    post:
+      tags: [Institutions]
+      summary: Link financial institution
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitutionLinkRequest"
+
+      responses:
+        "201":
+          description: Institution linked
+
+  /accounts:
+    get:
+      tags: [Accounts]
+      summary: Accounts
+
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+
+      responses:
+        "200":
+          description: Accounts
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAccounts"
+
+  /accounts/{accountId}:
+    get:
+      tags: [Accounts]
+
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+
+      responses:
+        "200":
+          description: Account
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /transactions:
+    get:
+      tags: [Transactions]
+
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/StartDate"
+        - $ref: "#/components/parameters/EndDate"
+
+      responses:
+        "200":
+
+          description: Transaction list
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedTransactions"
+
+  /transactions/{transactionId}:
+    get:
+      tags: [Transactions]
+
+      parameters:
+        - $ref: "#/components/parameters/TransactionId"
+
+      responses:
+        "200":
+          description: Transaction
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /cashflow/current:
+    get:
+      tags: [Cashflow]
+
+      responses:
+        "200":
+          description: Current cashflow
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashflowSnapshot"
+
+  /cashflow/forecast:
+    get:
+      tags: [Cashflow]
+
+      responses:
+        "200":
+          description: Forecast
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashflowForecast"
+
+  /cashflow/safe-spend:
+    get:
+      tags: [Cashflow]
+
+      responses:
+        "200":
+          description: Safe spend amount
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeSpendResponse"
+
+  /forecast/month:
+    get:
+      tags: [Forecasting]
+
+      responses:
+        "200":
+          description: Monthly forecast
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+
+  /financial-health:
+    get:
+      tags: [FinancialHealth]
+
+      responses:
+        "200":
+          description: Financial score
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialHealthScore"
+
+  /recommendations:
+    get:
+      tags: [Recommendations]
+
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+
+      responses:
+        "200":
+          description: Recommendations
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedRecommendations"
+
+  /recommendations/{recommendationId}/explain:
+    get:
+      tags: [Recommendations]
+
+      parameters:
+        - $ref: "#/components/parameters/RecommendationId"
+
+      responses:
+        "200":
+          description: Explainability report
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationExplanation"
+
+  /opportunities:
+    get:
+      tags: [Opportunities]
+
+      responses:
+        "200":
+          description: Financial opportunities
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityList"
+
+  /risk:
+    get:
+      tags: [Risk]
+
+      responses:
+        "200":
+          description: Risk profile
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskProfile"
+
+  /fraud/risk-score:
+    get:
+      tags: [Fraud]
+
+      responses:
+        "200":
+          description: Fraud score
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudScore"
+
+  /consent:
+    get:
+      tags: [Consent]
+
+      responses:
+        "200":
+          description: Consent list
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedConsents"
+
+    post:
+      tags: [Consent]
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConsentRequest"
+
+      responses:
+        "201":
+          description: Consent created
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRecord"
+
+  /consent/{consentId}/revoke:
+    post:
+      tags: [Consent]
+
+      parameters:
+        - $ref: "#/components/parameters/ConsentId"
+
+      responses:
+        "200":
+          description: Consent revoked
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRevocationResponse"
+
+  /provenance:
+    get:
+      tags: [Provenance]
+
+      responses:
+        "200":
+          description: Provenance records
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedProvenance"
+
+  /audit:
+    get:
+      tags: [Audit]
+
+      responses:
+        "200":
+          description: Audit records
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAuditEvents"
+
+  /webhooks:
+    post:
+      tags: [Webhooks]
+      summary: Register webhook
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookRegistration"
+
+      responses:
+        "201":
+          description: Webhook registered
+
+components:
+
+  securitySchemes:
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    TransactionId:
+      name: transactionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    RecommendationId:
+      name: recommendationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    ConsentId:
+      name: consentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 50
+
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+
+    StartDate:
+      name: startDate
+      in: query
+      schema:
+        type: string
+        format: date
+
+    EndDate:
+      name: endDate
+      in: query
+      schema:
+        type: string
+        format: date
+
+  responses:
+
+    ErrorResponse:
+      description: Error response
+
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+  schemas:
+
+    Problem:
+      type: object
+
+      properties:
+
+        type:
+          type: string
+          format: uri
+
+        title:
+          type: string
+
+        status:
+          type: integer
+
+        detail:
+          type: string
+
+        instance:
+          type: string
+
+    Pagination:
+      type: object
+
+      properties:
+
+        nextCursor:
+          type: string
+
+        previousCursor:
+          type: string
+
+        hasMore:
+          type: boolean
+
+        count:
+          type: integer
+
+    RegisterRequest:
+      type: object
+
+      required:
+        - email
+        - password
+
+      properties:
+
+        email:
+          type: string
+          format: email
+
+        password:
+          type: string
+          minLength: 12
+
+        firstName:
+          type: string
+
+        lastName:
+          type: string
+
+    LoginRequest:
+      type: object
+
+      required:
+        - email
+        - password
+
+      properties:
+
+        email:
+          type: string
+
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+
+      properties:
+
+        accessToken:
+          type: string
+
+        refreshToken:
+          type: string
+
+        expiresIn:
+          type: integer
+
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+
+      properties:
+
+        userId:
+          type: string
+          format: uuid
+
+        email:
+          type: string
+          format: email
+
+        status:
+          type: string
+
+        createdAt:
+          type: string
+          format: date-time
+
+    Institution:
+      type: object
+
+      properties:
+
+        institutionId:
+          type: string
+          format: uuid
+
+        institutionName:
+          type: string
+
+        provider:
+          type: string
+
+        status:
+          type: string
+
+    InstitutionLinkRequest:
+      type: object
+
+      required:
+        - provider
+        - publicToken
+
+      properties:
+
+        provider:
+          type: string
+          enum:
+            - plaid
+            - mx
+            - finicity
+
+        publicToken:
+          type: string
+
+    Account:
+      type: object
+
+      properties:
+
+        accountId:
+          type: string
+          format: uuid
+
+        institutionId:
+          type: string
+          format: uuid
+
+        accountType:
+          type: string
+
+        accountName:
+          type: string
+
+        balance:
+          type: number
+
+        currency:
+          type: string
+
+    Transaction:
+      type: object
+
+      properties:
+
+        transactionId:
+          type: string
+          format: uuid
+
+        accountId:
+          type: string
+          format: uuid
+
+        merchant:
+          type: string
+
+        amount:
+          type: number
+
+        category:
+          type: string
+
+        transactionDate:
+          type: string
+          format: date
+
+        pending:
+          type: boolean
+
+    Recommendation:
+      type: object
+
+      properties:
+
+        recommendationId:
+          type: string
+          format: uuid
+
+        recommendationType:
+          type: string
+
+        confidence:
+          type: number
+
+        title:
+          type: string
+
+        description:
+          type: string
+
+    RecommendationExplanation:
+      type: object
+
+      properties:
+
+        recommendationId:
+          type: string
+
+        confidence:
+          type: number
+
+        evidence:
+          type: array
+
+          items:
+            type: string
+
+        inputs:
+          type: array
+
+          items:
+            type: string
+
+        provenanceId:
+          type: string
+
+    CashflowSnapshot:
+      type: object
+
+      properties:
+
+        availableCash:
+          type: number
+
+        upcomingBills:
+          type: number
+
+        projectedBalance:
+          type: number
+
+    CashflowForecast:
+      type: object
+
+      properties:
+
+        forecastDays:
+          type: integer
+
+        expectedBalance:
+          type: number
+
+        confidence:
+          type: number
+
+    SafeSpendResponse:
+      type: object
+
+      properties:
+
+        safeSpendAmount:
+          type: number
+
+        confidence:
+          type: number
+
+    Forecast:
+      type: object
+
+      properties:
+
+        forecastId:
+          type: string
+
+        expectedBalance:
+          type: number
+
+        confidence:
+          type: number
+
+    FinancialHealthScore:
+      type: object
+
+      properties:
+
+        score:
+          type: integer
+
+        savingsScore:
+          type: number
+
+        debtScore:
+          type: number
+
+        liquidityScore:
+          type: number
+
+        cashflowScore:
+          type: number
+
+    Opportunity:
+      type: object
+
+      properties:
+
+        opportunityId:
+          type: string
+
+        type:
+          type: string
+
+        estimatedValue:
+          type: number
+
+        confidence:
+          type: number
+
+    OpportunityList:
+      type: object
+
+      properties:
+
+        opportunities:
+          type: array
+
+          items:
+            $ref: "#/components/schemas/Opportunity"
+
+    RiskProfile:
+      type: object
+
+      properties:
+
+        riskLevel:
+          type: string
+
+        overdraftProbability:
+          type: number
+
+        liquidityRisk:
+          type: number
+
+    FraudScore:
+      type: object
+
+      properties:
+
+        score:
+          type: integer
+
+        level:
+          type: string
+
+    CreateConsentRequest:
+      type: object
+
+      required:
+        - purpose
+
+      properties:
+
+        purpose:
+          type: string
+
+        expiration:
+          type: string
+          format: date-time
+
+    ConsentRecord:
+      type: object
+
+      properties:
+
+        consentId:
+          type: string
+          format: uuid
+
+        purpose:
+          type: string
+
+        grantedAt:
+          type: string
+          format: date-time
+
+        expiresAt:
+          type: string
+          format: date-time
+
+        status:
+          type: string
+
+    ConsentRevocationResponse:
+      type: object
+
+      properties:
+
+        consentId:
+          type: string
+
+        status:
+          type: string
+
+        revokedAt:
+          type: string
+          format: date-time
+
+    ProvenanceRecord:
+      type: object
+
+      properties:
+
+        provenanceId:
+          type: string
+
+        sourceSystem:
+          type: string
+
+        generatedAt:
+          type: string
+          format: date-time
+
+        modelVersion:
+          type: string
+
+    AuditEvent:
+      type: object
+
+      properties:
+
+        eventId:
+          type: string
+
+        eventType:
+          type: string
+
+        actor:
+          type: string
+
+        occurredAt:
+          type: string
+          format: date-time
+
+    WebhookRegistration:
+      type: object
+
+      properties:
+
+        endpoint:
+          type: string
+          format: uri
+
+        eventTypes:
+          type: array
+
+          items:
+            type: string
+
+    PaginatedInstitutions:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Institution"
+
+    PaginatedAccounts:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Account"
+
+    PaginatedTransactions:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Transaction"
+
+    PaginatedRecommendations:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Recommendation"
+
+    PaginatedConsents:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/ConsentRecord"
+
+    PaginatedProvenance:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProvenanceRecord"
+
+    PaginatedAuditEvents:
+      allOf:
+        - $ref: "#/components/schemas/PagedResponseBase"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/AuditEvent"
+
+    PagedResponseBase:
+      type: object
+
+      properties:
+
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+x-rbac:
+
+  roles:
+
+    consumer:
+      permissions:
+        - account.read
+        - transaction.read
+        - recommendation.read
+        - consent.manage
+
+    support_agent:
+      permissions:
+        - user.lookup
+        - ticket.manage
+
+    compliance_officer:
+      permissions:
+        - audit.read
+        - consent.audit
+        - provenance.audit
+
+    platform_admin:
+      permissions:
+        - system.manage
+        - api.manage
+
+    super_admin:
+      permissions:
+        - "*"
+
+x-consent:
+
+  purposes:
+    - accountAggregation
+    - recommendationGeneration
+    - spendingAnalysis
+    - cashbackOptimization
+    - marketplaceMatching
+    - aiCoaching
+
+x-engines:
+
+  CashflowEngine:
+    inputs:
+      - balances
+      - transactions
+      - bills
+      - subscriptions
+    outputs:
+      - safeSpendAmount
+      - projectedBalance
+
+  ForecastEngine:
+    outputs:
+      - weeklyForecast
+      - monthlyForecast
+      - yearlyForecast
+
+  RecommendationEngine:
+    outputs:
+      - recommendations
+      - explanations
+      - confidenceScores
+
+  FraudEngine:
+    outputs:
+      - fraudScore
+      - alerts
+
+  FinancialHealthEngine:
+    outputs:
+      - healthScore
+      - componentScores
+
+x-events:
+
+  - AccountLinked
+  - AccountSynced
+  - TransactionCreated
+  - ForecastGenerated
+  - RecommendationGenerated
+  - ConsentGranted
+  - ConsentRevoked
+  - FraudDetected
+
+x-webhooks:
+
+  supportedEvents:
+    - AccountLinked
+    - TransactionCreated
+    - RecommendationGenerated
+    - FraudDetected
+    - ConsentGranted
+    - ConsentRevoked
+
+  signing:
+    algorithm: HMAC-SHA256
+
+x-asyncapi:
+
+  version: 3.0.0
+
+  channels:
+
+    transaction.created:
+      message:
+        payload:
+          transactionId: uuid
+
+    account.linked:
+      message:
+        payload:
+          accountId: uuid
+
+    recommendation.generated:
+      message:
+        payload:
+          recommendationId: uuid
+
+x-compliance:
+
+  standards:
+    - SOC2
+    - PCI-DSS
+    - GLBA
+    - GDPR
+    - CCPA
+
+x-observability:
+
+  telemetry:
+    - OpenTelemetry
+
+  monitoring:
+    - Prometheus
+    - Grafana
+
+  logging:
+    - ELK
+
+x-integrations:
+
+  banking:
+    - Plaid
+    - MX
+    - Finicity
+    - Yodlee
+
+  ecosystem:
+    - DataStorm
+    - KICKS
+
+x-storage:
+
+  relational:
+    - PostgreSQL
+
+  cache:
+    - Redis
+
+  objectStorage:
+    - S3
+
+x-messaging:
+
+  eventBus:
+    - Kafka
+
+  queues:
+    - DeadLetterQueue
+    - RetryQueue

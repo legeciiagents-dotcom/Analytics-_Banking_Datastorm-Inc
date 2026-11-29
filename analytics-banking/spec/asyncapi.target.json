@@ -1,0 +1,212 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Analytics Banking target event contract",
+    "version": "0.1.0",
+    "description": "Proposed internal messaging contract. No configured broker, deployed event handlers or production SLA."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "lifecycle": {
+      "address": "ab.connection.lifecycle.v1",
+      "messages": {
+        "lifecycle": {
+          "$ref": "#/components/messages/Lifecycle"
+        }
+      }
+    },
+    "deadLetters": {
+      "address": "ab.connection.lifecycle.dlq.v1",
+      "messages": {
+        "deadLetter": {
+          "$ref": "#/components/messages/DeadLetter"
+        }
+      }
+    }
+  },
+  "operations": {
+    "publishLifecycle": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/lifecycle"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/lifecycle/messages/lifecycle"
+        }
+      ]
+    },
+    "consumeLifecycle": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/lifecycle"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/lifecycle/messages/lifecycle"
+        }
+      ]
+    },
+    "publishDeadLetter": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/deadLetters"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/deadLetters/messages/deadLetter"
+        }
+      ]
+    },
+    "reviewDeadLetter": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/deadLetters"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/deadLetters/messages/deadLetter"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "Lifecycle": {
+        "name": "Lifecycle",
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "version",
+            "occurredAt",
+            "tenantId",
+            "connectionId",
+            "consentGeneration"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "link_confirmed",
+                "sync_requested",
+                "sync_committed",
+                "reconnect_required",
+                "consent_revoked",
+                "provider_removal_pending",
+                "provider_removal_confirmed"
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "tenantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "connectionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "consentGeneration": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "correlationId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "DeadLetter": {
+        "name": "DeadLetter",
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "version",
+            "occurredAt",
+            "tenantId",
+            "connectionId",
+            "consentGeneration",
+            "originalEventId",
+            "sourceTopic",
+            "reasonCode"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "dead_lettered"
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "tenantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "connectionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "consentGeneration": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "correlationId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalEventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sourceTopic": {
+              "type": "string",
+              "enum": [
+                "ab.connection.lifecycle.v1"
+              ]
+            },
+            "reasonCode": {
+              "type": "string",
+              "enum": [
+                "retry_exhausted",
+                "invalid_schema",
+                "authorization_denied"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

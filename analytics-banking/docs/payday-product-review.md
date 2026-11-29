@@ -1,0 +1,45 @@
+# Phase 1 product review: What’s left before payday?
+
+**Status:** proposed requirements, November 28, 2026. Documentation only. This is not an implemented payday engine or a security sign-off. Source: founder’s November 28 product requirements; references FR-01 through FR-09 and TR-01 through TR-03 below.
+
+## The first minute
+
+1. Start with a fictional paycheck and bills. Let the user try a hypothetical purchase before login or a bank-link request. Mark every fixture as fictional.
+2. In an approved Sandbox session, offer one checking account via provider-hosted link, not a form collecting bank credentials. Show connection progress and a factual first view, even if only a timestamped balance is ready. A successful link does not mean history or bills are available.
+3. Confirm the next payday and review bill candidates. Show **Estimated cash left** with the date range, included sources, bill amounts/dates, and what is missing. Never promise that a purchase is safe or that overdrafts will be avoided.
+4. Offer a reason to add a second source, e.g., “Include the card payment due Thursday.” Show the exact change with and without that obligation. Let a user correct or exclude an input without needing an additional connection. A what-if scenario changes only a local estimate, not the input records or any bank balance.
+
+## Corrections and scope decisions
+
+| Requirement | Risk or ambiguity | Proposed correction |
+| --- | --- | --- |
+| FR-01/02: coverage, immediate results | Investments and business are listed as included; current Phase 1 focuses on U.S. personal accounts. A link can complete before initial sync. | Keep personal checking first, personal savings explicitly included by the user as available for spending, and cards as obligations, never as funds. Keep investments and business in the roadmap unless the founder explicitly approves expansion after assessing its costs and controls. Show linked, syncing, partial, estimated, and unavailable distinctly. |
+| FR-03 / TR-03: balance and time | Current and available balances differ. Provider balances may be cached or omit the available field. An app refresh timestamp is not the bank’s balance timestamp. | Require both a usable available balance and defensible freshness evidence for a checking-based estimate. Separate source observation and app fetch times. If stale, null, or unknown, withhold the headline estimate rather than substituting current balance or zero. |
+| FR-04/06: payday, income and timing | Adding the next paycheck to a before-payday number overstates pre-payday cash. A later inflow can also hide a shortfall earlier in the window. | Use user-confirmed payday and time zone. The horizon ends immediately before that payday. Default to no expected income in the headline. Show any user-confirmed earlier inflow separately as conditional until actually posted or reflected. For same-day ambiguities, flag bills that might clear before payroll and use a conservative ordering if explicitly modeled. |
+| FR-05/08: bills and card payments | A recurring transaction pattern is not a verified bill. Minimum and statement balances are not interchangeable. Provider fields may be missing, or the payment may already be reflected. | Keep detected bills as candidates. Include the user-confirmed obligation or a clearly sourced confirmed amount and due date. Label whether the selected plan is the minimum, statement amount, or a custom amount; never count two per bill. Flag uncertain reconciliation, pending payments, and ambiguous transfer pairs. A missing card field is neither zero nor proof the bill is absent. |
+| FR-06/07/09: results and confidence | A one-number output can conceal missing accounts, duplicate feeds or overnight liquidity risk. A score like 92% would imply unsupported precision. | Use explicit evidence labels (source reported, user confirmed, estimated, missing). Missing optional inputs may allow a scoped **Partial** result; hold the affected aggregate if critical balance, horizon, bill coverage or source overlap is unresolved. Use integer minor units, one currency (USD), and never include credit limits, loans, retirement assets or reserve savings as spending cash. |
+| TR-01/02: privacy and explanation | Product wording can imply financial advice or transaction authority; operation needs stronger evidence than a happy-path demo. | Preserve read-only scopes, consent, encrypted server-side tokens, owner isolation, local revocation and confirmed upstream removal, redacted logs, and no live accounts before approval and independent review. Distinguish projected, verified, and simulated output. No funds movement, transfers, ACH, bill pay, lending or checkout. |
+
+## Calculation contract for a synthetic prototype
+
+Use a timestamped, user-selected, eligible starting cash balance. Subtract confirmed obligations inside the horizon only if they are not already reflected in that starting balance. Subtract any explicitly selected reserve once, and label it. Keep expected-but-unposted income out of the baseline. Use a dated schedule and flag first projected shortfall rather than only showing the end balance. If a hypothetical purchase happens later, apply it on that date and re-run the dated calculation; never hide an earlier deficit. If funds in two banks are included, show per-account shortfalls separately: a combined surplus does not mean money is in the account that pays the bill. Do not silently add a transfer assumption.
+
+Example (fictional USD): $500 available, $120 confirmed bills before Friday payday: $380 estimated left. Adding a distinct $90 card payment due Thursday changes it to $290; a $100 what-if purchase leaves $190 under the same assumptions. The $1,000 paycheck expected Friday does not count. If the $90 was already reflected in available cash, do not subtract it again. If the paying checking account cannot cover Thursday despite positive combined cash, show that warning.
+
+## Verification before expanding scope
+
+**P0: trustworthy inputs and totals.**
+
+- Fresh eligible balance + confirmed bills: fixture above yields $380 → $290 → $190. Missing, stale or unverified balance freshness, unknown payday, unresolved overlap, or reversed date order must show the specific reason rather than a current estimate.
+- Boundary: before-payday, same-day/unknown time, time zone or weekend change, and later items. Never silently infer bank settlement or an exact payroll hour from transaction history. A due bill already reflected, pending-to-posted replacement, ordinary transfer, or card repayment counted in both feeds must not be deducted twice.
+- Duplicate link with differing provider transaction IDs; two legitimately distinct accounts at the same bank; genuine equal-value deposits in a single feed; no account owner crossover. Persist history coverage independently from latest refresh. Unresolved details suppress the affected total.
+- Negative checking balance, valid zero versus missing, expected income before payroll that does not post, unsupported currency, uneven timing, and positive aggregate with a shortfall in the paying account.
+- Cancelled/partial link, delayed first sync, expired login/update-mode reconnect, provider failure, and revocation: no stale retained amount can still appear current. Verify no payment routes enabled.
+
+**P1: discoverability, comprehension and adoption.** Run the existing 12-person fictional test before live data. Start the 60-second timer when the result appears; without coaching, ask what changed, why, and how it affects a purchase, and separately ask whether the app can move money. Keep the existing thresholds: at least 9/12 identify drivers, beat the existing comparison by at least three, and 10/12 identify read-only. Record purchase-decision comprehension and sample-to-link intent separately; clicks are not evidence of trust. Track link and first-sync completion separately, plus reasoned second-account adoption, scenario usage, and return before payday. Keep the later cleared 20-person pilot and its separate denominators unchanged.
+
+## Current GitLab gaps
+
+The draft Hosted Link provider starts new connections with Transactions, reads accounts via `/accounts/get`, and records an Item’s most recent successful transaction update; that is not guaranteed balance freshness or completed history. There is no verified card-liability data path or live payday/safe-spend engine here. First confirm the minimum Sandbox fields and dates needed using synthetic cases. If card due dates are unavailable, use clearly labeled customer-confirmed input rather than silently expanding provider permissions. [Plaid accounts](https://plaid.com/docs/api/accounts/) · [Plaid liabilities](https://plaid.com/docs/api/products/liabilities/) · [Validation plan](validation.md) · [Hosted Link Sandbox runbook](plaid-hosted-sandbox.md).
+
+**Decision requested:** approve this wording and scope for the next synthetic prototype: checking first; second source only when it improves the answer; manual confirmation when provider evidence is incomplete. Approval of this proposal does not approve live data or money movement.

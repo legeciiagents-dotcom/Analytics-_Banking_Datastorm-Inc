@@ -1,0 +1,21 @@
+stages:
+  - verify
+  - test
+
+variables:
+  AST_ENABLE_MR_PIPELINES: "true"
+
+# GitLab built-in security scanning (stage: test). Restored after the
+# Phase 1 merge stack: the phase-1 branch CI files carried only the
+# verify job, so merging them dropped SAST and Secret Detection from
+# master. The README's Security scanning section describes these scans.
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+phase_one_workflow:
+  stage: verify
+  image: node:24-bookworm
+  script:
+    - npm test
+    - npm run workflow

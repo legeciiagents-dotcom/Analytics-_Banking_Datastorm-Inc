@@ -1,0 +1,3833 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Analytics Banking API \u2014 Combined (Phase 1)",
+    "version": "0.1.0-combined-draft-2026-11-28",
+    "description": "Combined draft, Nov 28 2026. NOT committed to GitLab. Merges three sources into one contract with an explicit status on every operation.\n\nSources: (1) spec/openapi.dev.json from MR !8/!9 \u2014 the ONLY observed/running contract (25 ops, loopback fixture + opt-in Plaid Sandbox); (2) Master API Spec 3.1 on master \u2014 59 paths / 62 ops, design only; (3) Expanded V2 on master \u2014 24 paths / 25 ops, design only, a trimmed Master plus 3 new paths.\n\nRules applied: the dev contract is the running truth and is copied verbatim. Master/V2 paths are added only as proposed/gated/deferred, normalised to /v1, kebab-case, {id} UUIDs. Nothing proposed is presented as implemented. 'Estimated cash left' is the product language \u2014 /cashflow/safe-spend from Master/V2 is EXCLUDED, not renamed in place; the dev /v1/cash-flow operation already returns the estimate with partial/stale handling. Production auth (/auth/*) is gated: dev uses opaque local session tokens, production auth provider is undecided. Admin, KICKS, DataStorm, Marketplace and Value Exchange paths are EXCLUDED from this contract (see x-excluded). Transaction search is deferred per the specification register (privacy/index review). Money movement: none, in any status.",
+    "contact": {
+      "name": "DataStorm Inc.",
+      "email": "api@datastorminc.com"
+    },
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4312",
+      "description": "Observed \u2014 loopback development server (fixture / opt-in Plaid Sandbox). The only running server."
+    },
+    {
+      "url": "https://sandbox.analyticsbanking.com/v1",
+      "description": "Proposed \u2014 no deployment exists. Do not use as evidence of a live sandbox."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Observed"
+    },
+    {
+      "name": "Proposed"
+    },
+    {
+      "name": "Gated"
+    },
+    {
+      "name": "Deferred"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "Fictional local"
+        ],
+        "description": "Reports fixture-only even when Sandbox is enabled; not provider readiness.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sessions": {
+      "post": {
+        "operationId": "createLocalSession",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/institutions": {
+      "get": {
+        "operationId": "listInstitutions",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Institutions"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/consent-notice": {
+      "get": {
+        "operationId": "getConsentNotice",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notice"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/consents": {
+      "get": {
+        "operationId": "listConsents",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipts"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      },
+      "post": {
+        "operationId": "acceptConsent",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connections"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      },
+      "post": {
+        "operationId": "createConnection",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionRequest"
+              }
+            }
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/cash-flow": {
+      "get": {
+        "operationId": "getCashFlow",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashFlow"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/privacy/export": {
+      "get": {
+        "operationId": "exportProfile",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Export"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/consents/{id}": {
+      "delete": {
+        "operationId": "revokeConsent",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/connections/{id}": {
+      "delete": {
+        "operationId": "disconnect",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disconnect"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/connections/{id}/sync": {
+      "post": {
+        "operationId": "syncConnection",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/connections/{id}/accounts": {
+      "get": {
+        "operationId": "readAccounts",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accounts"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/connections/{id}/transactions": {
+      "get": {
+        "operationId": "readTransactions",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transactions"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/privacy/data": {
+      "delete": {
+        "operationId": "deleteProfile",
+        "tags": [
+          "Fictional local"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/notice": {
+      "get": {
+        "operationId": "getSandboxNotice",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxNotice"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/attempts": {
+      "get": {
+        "operationId": "listSandboxAttempts",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempts"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      },
+      "post": {
+        "operationId": "startSandboxAttempt",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "description": "Response includes a short-lived sensitive Hosted Link URL; never log it.",
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Started"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Legacy502"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptRequest"
+              }
+            }
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/attempts/{id}/finish": {
+      "post": {
+        "operationId": "finishSandboxAttempt",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finish"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Legacy410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Legacy502"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/attempts/{id}": {
+      "delete": {
+        "operationId": "cancelSandboxAttempt",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Canceled"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/connections": {
+      "get": {
+        "operationId": "listSandboxConnections",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedConnections"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/connections/{id}": {
+      "get": {
+        "operationId": "readSandboxConnection",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      },
+      "delete": {
+        "operationId": "disconnectSandboxConnection",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovalConfirmed"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Provider removal pending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovalPending"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/sandbox/connections/{id}/sync": {
+      "post": {
+        "operationId": "syncSandboxConnection",
+        "tags": [
+          "Plaid Sandbox"
+        ],
+        "security": [
+          {
+            "localBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedConnected"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Legacy400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Legacy401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Legacy403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Legacy404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Legacy409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Legacy413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Legacy415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Legacy500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Legacy502"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-status": "observed",
+        "x-source": "spec/openapi.dev.json (MR !8/!9)"
+      }
+    },
+    "/v1/accounts/summary": {
+      "get": {
+        "operationId": "getAccountSummary",
+        "summary": "Account summary",
+        "description": "Aggregated account view; needs completeness rules before it can be shown. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/budgets": {
+      "get": {
+        "operationId": "listBudgets",
+        "summary": "List budgets",
+        "description": "Phase 2 budgeting. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBudget",
+        "summary": "Create budget",
+        "description": "Phase 2 budgeting. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/goals": {
+      "get": {
+        "operationId": "listGoals",
+        "summary": "List goals",
+        "description": "Phase 2 goals. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGoal",
+        "summary": "Create goal",
+        "description": "Phase 2 goals. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/goals/{id}/forecast": {
+      "get": {
+        "operationId": "forecastGoal",
+        "summary": "Forecast goal",
+        "description": "Goal forecasting; needs validated inputs. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/bills": {
+      "get": {
+        "operationId": "listBills",
+        "summary": "List bills",
+        "description": "Bill listing; bill prediction is later work. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/bills/upcoming": {
+      "get": {
+        "operationId": "listUpcomingBills",
+        "summary": "List upcoming bills",
+        "description": "Upcoming bills. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/subscriptions": {
+      "get": {
+        "operationId": "listSubscriptions",
+        "summary": "List subscriptions",
+        "description": "Subscription analysis (MVP 2). Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/subscriptions/upcoming": {
+      "get": {
+        "operationId": "listUpcomingSubscriptions",
+        "summary": "List upcoming subscriptions",
+        "description": "Subscription analysis. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/debt": {
+      "get": {
+        "operationId": "listDebt",
+        "summary": "List debt",
+        "description": "Debt payoff is advice-adjacent; needs advice-boundary and legal review. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/debt/payoff-plan": {
+      "get": {
+        "operationId": "getDebtPayoffPlan",
+        "summary": "Debt payoff plan",
+        "description": "Debt payoff plan; needs advice-boundary and legal review. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/financial-health": {
+      "get": {
+        "operationId": "getFinancialHealth",
+        "summary": "Financial health",
+        "description": "Health scoring; needs validated inputs and privacy review. Source: Master 3.1 + Expanded V2. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/financial-health/factors": {
+      "get": {
+        "operationId": "getFinancialHealthFactors",
+        "summary": "Financial health factors",
+        "description": "Health factors with traceable evidence. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/forecast/month": {
+      "get": {
+        "operationId": "forecastMonth",
+        "summary": "Monthly forecast",
+        "description": "Forecasting; explain back to versioned inputs or withhold. Source: Master 3.1 + Expanded V2. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/forecast/week": {
+      "get": {
+        "operationId": "forecastWeek",
+        "summary": "Weekly forecast",
+        "description": "Forecasting; explain back to versioned inputs or withhold. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/forecast/year": {
+      "get": {
+        "operationId": "forecastYear",
+        "summary": "Yearly forecast",
+        "description": "Forecasting; explain back to versioned inputs or withhold. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/recommendations": {
+      "get": {
+        "operationId": "listRecommendations",
+        "summary": "List recommendations",
+        "description": "Recommendations; explainability required, no autonomous action. Source: Master 3.1 + Expanded V2. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/recommendations/{id}/explain": {
+      "get": {
+        "operationId": "explainRecommendation",
+        "summary": "Explain recommendation",
+        "description": "Every recommendation must be explainable back to source records. Source: Master 3.1 + Expanded V2. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/opportunities": {
+      "get": {
+        "operationId": "listOpportunities",
+        "summary": "List opportunities",
+        "description": "Opportunity detection (MVP 2); no earnings promises. Source: Master 3.1 + Expanded V2. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/fraud": {
+      "get": {
+        "operationId": "getFraud",
+        "summary": "Fraud signals",
+        "description": "Fraud signals; needs provider data and false-positive handling. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/fraud/risk-score": {
+      "get": {
+        "operationId": "getFraudRiskScore",
+        "summary": "Fraud risk score",
+        "description": "Risk scoring; needs validation and review before any user-facing score. Source: Expanded V2. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/risk": {
+      "get": {
+        "operationId": "getRisk",
+        "summary": "Risk overview",
+        "description": "Risk overview; gated like fraud. Source: Master 3.1 + Expanded V2. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/risk/overdraft": {
+      "get": {
+        "operationId": "getOverdraftRisk",
+        "summary": "Overdraft risk",
+        "description": "Overdraft risk; must never be presented as a guarantee. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/ai/analyze": {
+      "post": {
+        "operationId": "analyzeWithAI",
+        "summary": "AI analysis",
+        "description": "Phase 6 Predictive Banking AI; needs explicit data-use permission, backtesting, human review. Source: Master 3.1. Status: deferred \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Deferred"
+        ],
+        "x-status": "deferred",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/ai/recommend": {
+      "post": {
+        "operationId": "recommendWithAI",
+        "summary": "AI recommendation",
+        "description": "Phase 6; as above. No autonomous financial actions. Source: Master 3.1. Status: deferred \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Deferred"
+        ],
+        "x-status": "deferred",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "summary": "List notifications",
+        "description": "Notifications; content and cadence undecided. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/notifications/preferences": {
+      "patch": {
+        "operationId": "updateNotificationPreferences",
+        "summary": "Update notification preferences",
+        "description": "Notification preferences. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/transactions/search": {
+      "get": {
+        "operationId": "searchTransactions",
+        "summary": "Search transactions",
+        "description": "Deferred per specification register until a privacy and index review. Never log raw search terms. Source: Master 3.1. Status: deferred \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Deferred"
+        ],
+        "x-status": "deferred",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/transactions/recategorize": {
+      "post": {
+        "operationId": "recategorizeTransaction",
+        "summary": "Recategorize transaction",
+        "description": "User corrections to categories; needs audit trail. Source: Master 3.1. Status: proposed \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Proposed"
+        ],
+        "x-status": "proposed",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "post": {
+        "operationId": "receiveWebhook",
+        "summary": "Receive webhook",
+        "description": "AsyncAPI target, not an HTTP operation yet. No listener until signature verification, idempotency and revocation fences are validated. Source: Expanded V2. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "registerUser",
+        "summary": "Register user",
+        "description": "Production auth is undecided (Azure AD B2C / Auth0 per blueprint, no decision). Dev uses local sessions, not this. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "loginUser",
+        "summary": "Login",
+        "description": "Production auth undecided; see above. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshToken",
+        "summary": "Refresh token",
+        "description": "Production auth undecided; see above. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logoutUser",
+        "summary": "Logout",
+        "description": "Production auth undecided; see above. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/mfa/setup": {
+      "post": {
+        "operationId": "setupMFA",
+        "summary": "Set up MFA",
+        "description": "Production auth undecided; see above. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/auth/mfa/verify": {
+      "post": {
+        "operationId": "verifyMFA",
+        "summary": "Verify MFA",
+        "description": "Production auth undecided; see above. Source: Master 3.1. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    },
+    "/v1/users/me": {
+      "get": {
+        "operationId": "getCurrentUser",
+        "summary": "Current user",
+        "description": "Needs the production auth decision first. Source: Master 3.1 + Expanded V2. Status: gated \u2014 not implemented, no running endpoint, no schema invented here.",
+        "tags": [
+          "Gated"
+        ],
+        "x-status": "gated",
+        "x-source": "Master 3.1 + Expanded V2",
+        "responses": {
+          "501": {
+            "description": "Proposed operation \u2014 not implemented"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "localBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opaque, short-lived local development session token; not JWT."
+      }
+    },
+    "responses": {
+      "Legacy400": {
+        "description": "Invalid path/query or body/consent",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy403": {
+        "description": "Request is not allowed by loopback Host/Origin rules",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy500": {
+        "description": "Internal error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy413": {
+        "description": "Body exceeds 2,048 bytes",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy415": {
+        "description": "Expected application/json",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy401": {
+        "description": "Local bearer required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy409": {
+        "description": "Resource state conflicts with operation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy404": {
+        "description": "Resource absent, unauthorized, or Sandbox disabled",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy502": {
+        "description": "Sandbox provider failure or invalid result",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      },
+      "Legacy410": {
+        "description": "Link attempt expired",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacyError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "mode": {
+            "const": "fixture-only"
+          },
+          "moneyMovement": {
+            "const": false
+          }
+        },
+        "required": [
+          "status",
+          "mode",
+          "moneyMovement"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt"
+        ]
+      },
+      "Institution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "fictional": {
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fictional"
+        ]
+      },
+      "Institutions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "const": "fixture-only"
+          },
+          "institutions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Institution"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "institutions"
+        ]
+      },
+      "Notice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "fixture-read-only-v1"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "moneyMovement": {
+            "const": false
+          }
+        },
+        "required": [
+          "version",
+          "fields",
+          "purpose",
+          "moneyMovement"
+        ]
+      },
+      "ConsentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "noticeVersion": {
+            "const": "fixture-read-only-v1"
+          },
+          "accepted": {
+            "const": true
+          }
+        },
+        "required": [
+          "institutionId",
+          "noticeVersion",
+          "accepted"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "noticeVersion": {
+            "const": "fixture-read-only-v1"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "noticeVersion",
+          "fields",
+          "acceptedAt",
+          "revokedAt"
+        ]
+      },
+      "Receipts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            }
+          }
+        },
+        "required": [
+          "receipts"
+        ]
+      },
+      "ConnectionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "consentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "consentId"
+        ]
+      },
+      "Connection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "state": {
+            "enum": [
+              "not_synced",
+              "current",
+              "stale"
+            ]
+          },
+          "through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "state",
+          "through",
+          "syncedAt",
+          "revision"
+        ]
+      },
+      "Connections": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            }
+          }
+        },
+        "required": [
+          "connections"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "checking",
+              "savings",
+              "credit-card"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ]
+      },
+      "Transaction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "enum": [
+              "posted",
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "date",
+          "category",
+          "cents",
+          "status"
+        ]
+      },
+      "Accounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "state": {
+            "enum": [
+              "not_synced",
+              "current",
+              "stale"
+            ]
+          },
+          "through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "state",
+          "through",
+          "syncedAt",
+          "revision",
+          "accounts"
+        ]
+      },
+      "Transactions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "state": {
+            "enum": [
+              "not_synced",
+              "current",
+              "stale"
+            ]
+          },
+          "through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "state",
+          "through",
+          "syncedAt",
+          "revision",
+          "transactions"
+        ]
+      },
+      "Disconnect": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "disconnected": {
+            "const": true
+          },
+          "financialRowsRemoved": {
+            "const": true
+          }
+        },
+        "required": [
+          "connectionId",
+          "disconnected",
+          "financialRowsRemoved"
+        ]
+      },
+      "Period": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "enum": [
+              "prior",
+              "current"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "key",
+          "from",
+          "to"
+        ]
+      },
+      "Evidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "period": {
+            "enum": [
+              "prior",
+              "current"
+            ]
+          }
+        },
+        "required": [
+          "connectionId",
+          "transactionId",
+          "date",
+          "cents",
+          "period"
+        ]
+      },
+      "Driver": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "priorCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currentCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "changeCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "priorCents",
+          "currentCents",
+          "changeCents",
+          "evidence"
+        ]
+      },
+      "CashReady": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "const": "USD"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            }
+          },
+          "status": {
+            "const": "ready"
+          },
+          "scope": {
+            "const": "linked fictional institutions only"
+          },
+          "priorCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currentCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "changeCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pendingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matchedTransferPairCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "drivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Driver"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "periods",
+          "status",
+          "scope",
+          "priorCents",
+          "currentCents",
+          "changeCents",
+          "pendingCount",
+          "matchedTransferPairCount",
+          "drivers"
+        ]
+      },
+      "CashUnavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "const": "USD"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            }
+          },
+          "status": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "enum": [
+              "no_connections",
+              "stale_or_unsynced_connection"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "periods",
+          "status",
+          "reason"
+        ]
+      },
+      "CashUnreconciled": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "const": "USD"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            }
+          },
+          "status": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "const": "unreconciled_transfer"
+          },
+          "unmatchedTransactionCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "currency",
+          "periods",
+          "status",
+          "reason",
+          "unmatchedTransactionCount"
+        ]
+      },
+      "CashFlow": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CashReady"
+          },
+          {
+            "$ref": "#/components/schemas/CashUnavailable"
+          },
+          {
+            "$ref": "#/components/schemas/CashUnreconciled"
+          }
+        ]
+      },
+      "SandboxNotice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "plaid-sandbox-transactions-v1"
+          },
+          "mode": {
+            "const": "plaid-sandbox-only"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "moneyMovement": {
+            "const": false
+          }
+        },
+        "required": [
+          "version",
+          "mode",
+          "purpose",
+          "moneyMovement"
+        ]
+      },
+      "AttemptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "const": true
+          },
+          "noticeVersion": {
+            "const": "plaid-sandbox-transactions-v1"
+          },
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "accepted",
+          "noticeVersion"
+        ]
+      },
+      "Started": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://secure\\.plaid\\.com/hl/"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attemptId",
+          "url",
+          "expiresAt"
+        ]
+      },
+      "Attempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "enum": [
+              "starting",
+              "open",
+              "finishing",
+              "exchange_unconfirmed",
+              "complete",
+              "expired",
+              "failed",
+              "canceled"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "connectionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "startedAt",
+          "connectionId"
+        ]
+      },
+      "Attempts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attempt"
+            }
+          }
+        },
+        "required": [
+          "attempts"
+        ]
+      },
+      "NotConfirmed": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "not_confirmed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Canceled": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "canceled": {
+            "const": true
+          }
+        },
+        "required": [
+          "canceled"
+        ]
+      },
+      "HostedConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "providerRemoval": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "confirmed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "enum": [
+              "disconnected",
+              "reconnect_required",
+              "history_pending",
+              "recent",
+              "not_verified_recent"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus"
+        ]
+      },
+      "HostedConnected": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "const": true
+          },
+          "providerRemoval": {
+            "type": "null"
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "enum": [
+              "disconnected",
+              "reconnect_required",
+              "history_pending",
+              "recent",
+              "not_verified_recent"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus"
+        ]
+      },
+      "RemovalPending": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "const": false
+          },
+          "providerRemoval": {
+            "const": "pending"
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "const": "disconnected"
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus"
+        ]
+      },
+      "RemovalConfirmed": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "const": false
+          },
+          "providerRemoval": {
+            "const": "confirmed"
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "const": "disconnected"
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus"
+        ]
+      },
+      "Finish": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HostedConnected"
+          },
+          {
+            "$ref": "#/components/schemas/NotConfirmed"
+          }
+        ]
+      },
+      "HostedConnections": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedConnection"
+            }
+          }
+        },
+        "required": [
+          "connections"
+        ]
+      },
+      "HostedAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "checking",
+              "savings",
+              "credit card"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ]
+      },
+      "HostedTransaction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "date",
+          "cents",
+          "pending",
+          "category"
+        ]
+      },
+      "HostedRows": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "providerRemoval": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "confirmed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "enum": [
+              "disconnected",
+              "reconnect_required",
+              "history_pending",
+              "recent",
+              "not_verified_recent"
+            ]
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedAccount"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedTransaction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus",
+          "accounts",
+          "transactions"
+        ]
+      },
+      "HostedReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "plaid-sandbox-transactions-v1"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "version",
+          "acceptedAt"
+        ]
+      },
+      "HostedExport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "providerRemoval": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "confirmed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataStatus": {
+            "enum": [
+              "disconnected",
+              "reconnect_required",
+              "history_pending",
+              "recent",
+              "not_verified_recent"
+            ]
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedAccount"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedTransaction"
+            }
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/HostedReceipt"
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "connected",
+          "providerRemoval",
+          "accountCount",
+          "transactionCount",
+          "sourceUpdatedAt",
+          "dataStatus",
+          "accounts",
+          "transactions",
+          "receipt"
+        ]
+      },
+      "ExportedConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institutionId": {
+            "enum": [
+              "harbor",
+              "orbit",
+              "nova"
+            ]
+          },
+          "state": {
+            "enum": [
+              "not_synced",
+              "current",
+              "stale"
+            ]
+          },
+          "through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "institutionId",
+          "state",
+          "through",
+          "syncedAt",
+          "revision",
+          "accounts",
+          "transactions"
+        ]
+      },
+      "ConsentEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "consent_accepted",
+              "consent_revoked"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "consentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "consentId"
+        ]
+      },
+      "CreatedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "connection_created"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "connectionId"
+        ]
+      },
+      "SyncedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "connection_synced"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "connectionId",
+          "revision"
+        ]
+      },
+      "DisconnectedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "connection_disconnected"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "connectionId",
+          "consentId"
+        ]
+      },
+      "FixtureEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ConsentEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CreatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SyncedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/DisconnectedEvent"
+          }
+        ]
+      },
+      "Export": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "const": "fixture-only"
+          },
+          "sandbox": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedExport"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FixtureEvent"
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedConnection"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "receipts",
+          "events",
+          "connections"
+        ]
+      },
+      "Deleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true
+          },
+          "scope": {
+            "const": "this fixture profile and session"
+          }
+        },
+        "required": [
+          "deleted",
+          "scope"
+        ]
+      },
+      "LegacyError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "description": "Target only: RFC 9457, the successor to RFC 7807. Not returned by this development server."
+      }
+    }
+  },
+  "x-combined-spec": {
+    "status": "draft \u2014 for founder review, not committed",
+    "date": "2026-11-28",
+    "sources": [
+      "spec/openapi.dev.json (MR !8, branch phase-1/api-platform-specifications)",
+      "Master API Spec 3.1 (master)",
+      "Expanded V2 (master)",
+      "docs/specification-register.md (MR !8)"
+    ],
+    "counts": {
+      "observed_operations": 25,
+      "proposed_or_gated_operations": 38,
+      "total_operations": 63
+    },
+    "excluded_paths": [
+      {
+        "path": "/cashflow/safe-spend",
+        "reason": "Product language is 'Estimated cash left', not 'Safe to spend' (docs README, MR !10). Covered by observed GET /v1/cash-flow with partial/stale handling.",
+        "source": "Master 3.1 + Expanded V2"
+      },
+      {
+        "path": "/admin/users",
+        "reason": "Admin surface is not a Phase 1 consumer operation.",
+        "source": "Master 3.1"
+      },
+      {
+        "path": "/kicks/opportunities, /kicks/rewards",
+        "reason": "KICKS integration is a roadmap concept, not an exposed contract (specification register).",
+        "source": "Master 3.1"
+      },
+      {
+        "path": "/datastorm/consent, /datastorm/provenance, /datastorm/value-exchange",
+        "reason": "Ecosystem contracts are not exposed in Phase 1 (specification register).",
+        "source": "Master 3.1"
+      },
+      {
+        "path": "/marketplace/offers, /marketplace/rewards",
+        "reason": "Marketplace is a future layer, not a Phase 1 operation.",
+        "source": "Master 3.1"
+      },
+      {
+        "path": "/accounts/sync",
+        "reason": "Duplicate of observed POST /v1/connections/{id}/sync.",
+        "source": "Master 3.1"
+      },
+      {
+        "path": "/consent/{consentId}/revoke (POST)",
+        "reason": "Duplicate of observed DELETE /v1/consents/{id}.",
+        "source": "Expanded V2"
+      },
+      {
+        "path": "/fraud/alerts",
+        "reason": "Folded into proposed GET /v1/fraud and GET /v1/fraud/risk-score; separate alerts feed is a later decision.",
+        "source": "Master 3.1"
+      }
+    ],
+    "conflicts_resolved": [
+      "Expanded V2 is version 2.0.0 but has FEWER paths than Master 3.1 (24 vs 59) \u2014 it is a trim, not a superset. Only 3 V2 paths are new: consent revoke (duplicate), fraud/risk-score (kept), webhooks (kept).",
+      "Master 3.1 and V2 use bare paths (/institutions) on a /v1 server URL; dev uses /v1-prefixed paths. Combined contract uses /v1 prefixes everywhere.",
+      "Master 3.1 uses JWT BearerAuth; dev uses opaque local session tokens (not JWT). Combined contract keeps dev auth for observed ops; JWT/production auth is gated, not assumed.",
+      "Master 3.1 and V2 have almost no component schemas defined (Master: 1 schema, RegisterRequest; V2: fuller but still partial). Proposed ops carry no invented schemas \u2014 schemas are owed per operation before implementation."
+    ]
+  }
+}
