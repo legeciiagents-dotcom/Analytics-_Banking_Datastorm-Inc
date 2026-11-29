@@ -1,0 +1,93 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "label": "Start Emulators",
+      "command": "docker compose up -d --wait",
+      "problemMatcher": [],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-api: db migrate",
+      "command": "npm run migrate",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "problemMatcher": [],
+      "dependsOn": ["analytics-api: npm install", "Start Emulators"],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-api: npm install",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "problemMatcher": [],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-api: npm clean",
+      "command": "npm run clean",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "problemMatcher": [],
+      "dependsOn": ["analytics-api: npm install"],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-api: npm watch",
+      "command": "npm run watch",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "isBackground": true,
+      "problemMatcher": "$tsc-watch",
+      "dependsOn": ["analytics-api: npm clean"],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "func",
+      "label": "analytics-api: func host start",
+      "command": "host start",
+      "options": {
+        "cwd": "${workspaceFolder}/api",
+        "env": { "languageWorkers__node__arguments": "--inspect=9229" }
+      },
+      "problemMatcher": "$func-node-watch",
+      "isBackground": true,
+      "dependsOn": ["analytics-api: npm watch", "analytics-api: db migrate"],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-web: npm install",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": [],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "type": "shell",
+      "label": "analytics-web dev",
+      "command": "npm run dev -- --port 5173 --strictPort",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      },
+      "dependsOn": ["analytics-web: npm install"],
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    },
+    {
+      "label": "Debug All Services: start",
+      "dependsOn": ["analytics-api: func host start", "analytics-web dev"],
+      "dependsOrder": "sequence",
+      "runOptions": { "instanceLimit": 1, "instancePolicy": "silent" }
+    }
+  ]
+}

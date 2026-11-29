@@ -1,0 +1,41 @@
+# Environment (hold real credential values)
+.env
+.env.local
+api/local.settings.json
+local.settings.json
+
+# Data volumes
+data/
+
+# Build output
+dist/
+bin/
+obj/
+.vite/
+*.tsbuildinfo
+
+# Runtime
+node_modules/
+__pycache__/
+.python_packages/
+azurite/
+__azurite_db_*.json
+__blobstorage__/
+__queuestorage__/
+
+# Test output
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vs/
+
+# Throwaway planning mock-up
+.azure/.preview-temp/
+
+.fake
+# Separate GitLab-hosted repo; keep independent
+analytics-banking/

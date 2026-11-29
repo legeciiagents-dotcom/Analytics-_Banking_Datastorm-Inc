@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+        "name": "(Windows) Attach",
+        "type": "cppvsdbg",
+        "request": "attach",
+    },
+    {
+      "name": "Analytics API (debug)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "outFiles": ["${workspaceFolder}/api/dist/**/*.js"],
+      "preLaunchTask": "analytics-api: func host start"
+    },
+    {
+      "name": "Analytics Dashboard (debug)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/web",
+      "preLaunchTask": "analytics-web dev"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug All Services",
+      "configurations": ["Analytics API (debug)", "Analytics Dashboard (debug)"],
+      "preLaunchTask": "Debug All Services: start",
+      "stopAll": true
+    }
+  ]
+}

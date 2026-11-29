@@ -1,0 +1,19 @@
+{
+    "chat.editor.preferCopilotHarness": false,
+    "chat.defaultToCopilotHarness": false,
+    "chat.agent.maxRequests": 9999,
+    "debug.onTaskErrors": "debugAnyway",
+    "azureFunctions.showProjectWarning": false,
+    "azureFunctions.validateEmulators": false,
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/data/azurite": true,
+        "**/data/postgres": true,
+        "**/data/redis": true
+    },
+    "search.exclude": {
+        "**/data/azurite": true,
+        "**/data/postgres": true,
+        "**/data/redis": true
+    }
+}

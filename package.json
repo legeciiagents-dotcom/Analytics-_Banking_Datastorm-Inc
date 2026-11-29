@@ -1,0 +1,21 @@
+{
+  "name": "analytics-banking-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified financial intelligence platform: Azure Functions API, shared contracts, React dashboard.",
+  "workspaces": [
+    "shared",
+    "api"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build:web": "npm --prefix web run build",
+    "test:web": "npm --prefix web run test",
+    "build:all": "npm run build && npm run build:web",
+    "emulators:start": "docker compose up -d --wait",
+    "emulators:stop": "docker compose down",
+    "emulators:clean": "docker compose down -v && node -e \"for (const d of ['azurite','postgres','redis']) require('fs').rmSync('data/' + d, {recursive: true, force: true})\"",
+    "db:migrate": "npm --prefix api run migrate"
+  }
+}
