@@ -38,3 +38,6 @@ npm-debug.log*
 
 .fake
 # Separate GitLab-hosted repo; keep independent
+
+# Azure onboarding session artifacts
+.copilot-azure/

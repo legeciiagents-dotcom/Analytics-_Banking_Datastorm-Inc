@@ -37,6 +37,22 @@ export class ForbiddenError extends AppError {
   }
 }
 
+/** Fail-closed denial from the consent gate; `reasonCodes` tells the client what to fix. */
+export class ConsentRequiredError extends AppError {
+  constructor(reasonCodes: readonly string[]) {
+    super(403, 'FORBIDDEN', 'Consent is required before this action', {
+      reason: 'CONSENT_REQUIRED',
+      reasonCodes: [...reasonCodes],
+    });
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(message: string, retryAfterSeconds: number) {
+    super(429, 'TOO_MANY_REQUESTS', message, { retryAfterSeconds });
+  }
+}
+
 /** Upstream aggregation provider failure. Never carries upstream payloads or credentials. */
 export class ProviderError extends AppError {
   public readonly provider: string;

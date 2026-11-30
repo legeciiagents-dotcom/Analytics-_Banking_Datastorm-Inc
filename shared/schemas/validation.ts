@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CONSENT_PURPOSE, CONSENT_PURPOSES, CONSENT_SCOPES } from '../types/consent';
 import { PROVIDER_IDS } from '../types/entities';
 
 const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Expected YYYY-MM-DD');
@@ -46,6 +47,15 @@ export const loginRequestSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
+export const grantConsentRequestSchema = z.object({
+  purpose: z.enum(CONSENT_PURPOSES).default(CONSENT_PURPOSE),
+  disclosureVersion: z.string().min(1).max(64),
+  scopes: z.array(z.enum(CONSENT_SCOPES)).min(1).max(CONSENT_SCOPES.length),
+  providers: z.array(providerSchema).max(PROVIDER_IDS.length).optional(),
+  accepted: z.literal(true, { errorMap: () => ({ message: 'Consent must be explicitly accepted' }) }),
+});
+
+export type GrantConsentRequest = z.infer<typeof grantConsentRequestSchema>;
 export type UuidParams = z.infer<typeof uuidParamSchema>;
 export type WebhookParams = z.infer<typeof webhookParamSchema>;
 export type LinkTokenRequest = z.infer<typeof linkTokenRequestSchema>;

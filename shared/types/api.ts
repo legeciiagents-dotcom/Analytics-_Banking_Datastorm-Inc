@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'CONFLICT'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'TOO_MANY_REQUESTS'
   | 'PROVIDER_ERROR'
   | 'PROVIDER_UNAVAILABLE'
   | 'INTERNAL_ERROR';
